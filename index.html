@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Fraud Detection · ML Project</title>
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;800;900&display=swap)" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-shapes">
+      <span class="sh circle"></span><span class="sh square"></span><span class="sh triangle"></span>
+    </div>
+    <div class="loader-title">FRAUD<span>/</span>DETECT</div>
+    <div class="loader-bar" id="loaderBar"></div>
+    <div class="loader-info"><span id="loaderStep">Loading dataset…</span><span id="loaderPct">0%</span></div>
+  </div>
+
+  <canvas id="stars"></canvas>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="logo"><span class="sh circle s"></span><span class="sh square s"></span><span class="sh triangle s"></span><b>FRAUD/DETECT</b></div>
+    <nav>
+      <a href="#tldr" data-i18n="nav_summary">Summary</a>
+      <a href="#metrics" data-i18n="nav_metrics">Metrics</a>
+      <a href="#charts" data-i18n="nav_charts">Charts</a>
+      <a href="#business" data-i18n="nav_business">Business</a>
+      <a href="#pipeline" data-i18n="nav_pipeline">Pipeline</a>
+    </nav>
+    <div class="controls">
+      <button id="langBtn" class="ctrl" aria-label="Language"><span class="on">EN</span>/<span>FR</span></button>
+      <button id="themeBtn" class="ctrl theme" aria-label="Theme">
+        <span class="sun">☀</span><span class="knob"></span><span class="moon">☾</span>
+      </button>
+      <div class="accent-wrap">
+        <button class="sw" data-c="#E63946" style="--c:#E63946"></button>
+        <button class="sw" data-c="#1D4ED8" style="--c:#1D4ED8"></button>
+        <button class="sw" data-c="#F4B400" style="--c:#F4B400"></button>
+        <button class="sw" data-c="#10B981" style="--c:#10B981"></button>
+        <label class="sw custom" title="Custom"><input type="color" id="accentPicker" value="#E63946" />+</label>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="tag" data-i18n="hero_tag">MACHINE LEARNING · BINARY CLASSIFICATION · IMBALANCED DATA</p>
+        <h1 data-i18n="hero_title">Credit Card<br><em>Fraud Detection</em></h1>
+        <p class="lead" data-i18n="hero_lead">An XGBoost model that catches 87.8% of fraud while flagging only 0.016% of legitimate transactions.</p>
+        <div class="chips"><span>Python</span><span>scikit-learn</span><span>XGBoost</span><span>SMOTE</span><span>SHAP</span><span>Pandas</span></div>
+        <div class="cta">
+          <a href="#charts" class="btn primary" data-i18n="cta_results">See results →</a>
+          <a href="#business" class="btn" data-i18n="cta_impact">Business impact</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="g g1"></div><div class="g g2"></div><div class="g g3"></div><div class="g g4"></div><div class="g g5"></div>
+      </div>
+    </section>
+
+    <!-- KPI STRIP -->
+    <section class="kpis">
+      <div class="kpi"><b class="count" data-to="87.8" data-suf="%">0</b><span data-i18n="kpi_recall">Fraud caught (Recall)</span></div>
+      <div class="kpi"><b class="count" data-to="90.5" data-suf="%">0</b><span data-i18n="kpi_prec">Alerts that are real fraud</span></div>
+      <div class="kpi"><b class="count" data-to="1.9" data-pre="€" data-suf="M">0</b><span data-i18n="kpi_saved">Est. losses prevented / year</span></div>
+      <div class="kpi"><b class="count" data-to="0.981" data-dec="3">0</b><span data-i18n="kpi_auc">ROC-AUC</span></div>
+    </section>
+
+    <!-- TLDR -->
+    <section id="tldr" class="section">
+      <h2><span class="num">01</span><span data-i18n="tldr_title">Summary</span></h2>
+      <div class="tldr">
+        <div class="block b-red"><h3 data-i18n="t_problem">Problem</h3><p data-i18n="t_problem_p">Only 0.17% of transactions are fraud. Accuracy is useless: a model predicting "never fraud" scores 99.83%.</p></div>
+        <div class="block b-blue"><h3 data-i18n="t_approach">Approach</h3><p data-i18n="t_approach_p">Benchmarked 4 models, handled imbalance with SMOTE + class weights, tuned the decision threshold on business cost.</p></div>
+        <div class="block b-yellow"><h3 data-i18n="t_result">Result</h3><p data-i18n="t_result_p">XGBoost wins: F1 0.891, PR-AUC 0.874. Only 9 false alarms out of 56,864 legitimate test transactions.</p></div>
+        <div class="block b-accent"><h3 data-i18n="t_impact">Impact</h3><p data-i18n="t_impact_p">≈ €10.5K fraud blocked on the 2-day test set → ≈ €1.9M per year at this transaction volume.</p></div>
+      </div>
+    </section>
+
+    <!-- METRICS -->
+    <section id="metrics" class="section">
+      <h2><span class="num">02</span><span data-i18n="metrics_title">Evaluation Metrics</span></h2>
+      <p class="sub" data-i18n="metrics_sub">Click any metric for a plain-language explanation.</p>
+      <div class="metrics">
+        <button class="metric" data-modal="m_precision"><i class="sh square s"></i><b>0.905</b><span>Precision</span><small data-i18n="m_prec_s">Of all alerts, how many are real fraud</small></button>
+        <button class="metric" data-modal="m_recall"><i class="sh circle s"></i><b>0.878</b><span>Recall</span><small data-i18n="m_rec_s">Of all fraud, how much we catch</small></button>
+        <button class="metric" data-modal="m_f1"><i class="sh triangle s"></i><b>0.891</b><span>F1-score</span><small data-i18n="m_f1_s">Balance of precision & recall</small></button>
+        <button class="metric" data-modal="m_roc"><i class="sh square s"></i><b>0.981</b><span>ROC-AUC</span><small data-i18n="m_roc_s">Ranking ability across thresholds</small></button>
+        <button class="metric" data-modal="m_pr"><i class="sh circle s"></i><b>0.874</b><span>PR-AUC</span><small data-i18n="m_pr_s">Best metric for rare events</small></button>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section id="charts" class="section">
+      <h2><span class="num">03</span><span data-i18n="charts_title">Results & Visual Analysis</span></h2>
+      <p class="sub" data-i18n="charts_sub">Press ⓘ on any chart to learn how to read it and what it means for the business.</p>
+      <div class="grid">
+        <div class="card"><div class="card-h"><h3 data-i18n="c_imbalance">Class Imbalance</h3><button class="info" data-modal="c_imbalance">i</button></div><canvas data-chart="imbalance"></canvas></div>
+        <div class="card"><div class="card-h"><h3 data-i18n="c_confusion">Confusion Matrix · XGBoost</h3><button class="info" data-modal="c_confusion">i</button></div><canvas data-chart="confusion"></canvas></div>
+        <div class="card"><div class="card-h"><h3 data-i18n="c_roc">ROC Curve</h3><button class="info" data-modal="c_roc">i</button></div><canvas data-chart="roc"></canvas></div>
+        <div class="card"><div class="card-h"><h3 data-i18n="c_pr">Precision–Recall Curve</h3><button class="info" data-modal="c_pr">i</button></div><canvas data-chart="pr"></canvas></div>
+        <div class="card wide"><div class="card-h"><h3 data-i18n="c_models">Model Comparison</h3><button class="info" data-modal="c_models">i</button></div><canvas data-chart="models"></canvas></div>
+        <div class="card wide"><div class="card-h"><h3 data-i18n="c_threshold">Threshold Tuning & Business Cost</h3><button class="info" data-modal="c_threshold">i</button></div><canvas data-chart="threshold"></canvas></div>
+        <div class="card"><div class="card-h"><h3 data-i18n="c_features">Top Feature Importance (SHAP)</h3><button class="info" data-modal="c_features">i</button></div><canvas data-chart="features"></canvas></div>
+        <div class="card"><div class="card-h"><h3 data-i18n="c_hourly">Fraud Rate by Hour</h3><button class="info" data-modal="c_hourly">i</button></div><canvas data-chart="hourly"></canvas></div>
+      </div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section id="business" class="section">
+      <h2><span class="num">04</span><span data-i18n="biz_title">Business Insights</span></h2>
+      <div class="biz">
+        <div class="biz-list">
+          <div class="insight"><span class="n">A</span><p data-i18n="i1">Optimize for <b>cost, not accuracy</b>. A missed fraud costs ≈ €122; a false alert ≈ €25 (review + customer friction). Recall matters ~5× more.</p></div>
+          <div class="insight"><span class="n">B</span><p data-i18n="i2">Lowering the threshold from <b>0.50 to 0.40</b> catches 2 extra frauds per test set and cuts total cost by <b>≈ 8%</b>.</p></div>
+          <div class="insight"><span class="n">C</span><p data-i18n="i3"><b>Night transactions (0h–5h)</b> carry a fraud rate up to 4× higher → add step-up authentication at night.</p></div>
+          <div class="insight"><span class="n">D</span><p data-i18n="i4">With only <b>9 false alarms per 57K transactions</b>, the fraud team can review every alert manually — no alert fatigue.</p></div>
+        </div>
+        <div class="cost">
+          <h3 data-i18n="cost_title">Cost simulation · test set (2 days)</h3>
+          <table>
+            <tr><th></th><th data-i18n="no_model">No model</th><th>XGBoost</th></tr>
+            <tr><td data-i18n="row_fraud">Fraud losses</td><td>€11,956</td><td>€1,464</td></tr>
+            <tr><td data-i18n="row_review">Review cost</td><td>€0</td><td>€2,375</td></tr>
+            <tr class="tot"><td data-i18n="row_total">Total</td><td>€11,956</td><td>€3,839</td></tr>
+          </table>
+          <div class="saving"><b>−68%</b><span data-i18n="saving">total fraud-related cost</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="pipeline" class="section">
+      <h2><span class="num">05</span><span data-i18n="pipe_title">ML Pipeline</span></h2>
+      <div class="pipe">
+        <div class="step"><i class="sh circle s"></i><b>01</b><span data-i18n="p1">Data · 284,807 tx</span></div>
+        <div class="step"><i class="sh square s"></i><b>02</b><span data-i18n="p2">EDA & scaling</span></div>
+        <div class="step"><i class="sh triangle s"></i><b>03</b><span data-i18n="p3">Stratified split 80/20</span></div>
+        <div class="step"><i class="sh circle s"></i><b>04</b><span data-i18n="p4">SMOTE (train only)</span></div>
+        <div class="step"><i class="sh square s"></i><b>05</b><span data-i18n="p5">4 models + CV</span></div>
+        <div class="step"><i class="sh triangle s"></i><b>06</b><span data-i18n="p6">Threshold on cost</span></div>
+        <div class="step"><i class="sh circle s"></i><b>07</b><span data-i18n="p7">SHAP explainability</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footer">Portfolio project · Illustrative data based on a public anonymized card dataset.</span>
+    <span>© Bruno Bartoszek 2026</span>
+  </footer>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-h"><span class="sh square s"></span><h3 id="modalTitle"></h3><button id="modalClose">✕</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
